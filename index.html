@@ -1002,19 +1002,21 @@ function makeFogTexture(T){
 
 function addGroundFog(T){
   const tex = makeFogTexture(T);
+  function addGroundFog(T){
+  const tex = makeFogTexture(T);
   const mat = new T.MeshBasicMaterial({
-  map: tex,
-  transparent: true,
-  opacity: 0.14,
-  depthWrite: false,
-  fog: false,
-  blending: T.AdditiveBlending
-});
+    map: tex,
+    transparent: true,
+    opacity: 0.14,
+    depthWrite: false,
+    fog: false,
+    blending: T.AdditiveBlending
+  });
 
   const fog = new T.Mesh(new T.PlaneGeometry(220, 220), mat);
   fog.rotation.x = -Math.PI/2;
   fog.position.y = 0.18;
-  fog.renderOrder = 999; // draw late
+  fog.renderOrder = 999;
   scene.add(fog);
 
   scene.userData.groundFog = { mesh: fog, tex };
@@ -2597,3 +2599,4 @@ if (Game.state.mode==="Surface" && scene.userData.surface){
 </body>
 
 </html>
+
