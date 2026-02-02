@@ -58,8 +58,7 @@
   text-shadow:0 2px 12px rgba(0,0,0,0.65);
   box-shadow:0 10px 24px rgba(0,0,0,0.55);
 }
-
-    }
+    
     #sub { position:fixed; left:50%; bottom:64px; transform:translateX(-50%); width:min(920px, 94vw);
       color:#e9eef5; font-size:16px; line-height:1.35; text-align:center;
       padding:10px 14px; border-radius:12px; background:rgba(0,0,0,0.55);
@@ -1004,13 +1003,13 @@ function makeFogTexture(T){
 function addGroundFog(T){
   const tex = makeFogTexture(T);
   const mat = new T.MeshBasicMaterial({
-    map: tex,
-    transparent: true,
-    opacity: 0.14,
-    depthWrite: false
-    fog: false,
-    blending: T.AdditiveBlending
-  });
+  map: tex,
+  transparent: true,
+  opacity: 0.14,
+  depthWrite: false,
+  fog: false,
+  blending: T.AdditiveBlending
+});
 
   const fog = new T.Mesh(new T.PlaneGeometry(220, 220), mat);
   fog.rotation.x = -Math.PI/2;
@@ -2596,4 +2595,5 @@ if (Game.state.mode==="Surface" && scene.userData.surface){
     requestAnimationFrame(tick);
   </script>
 </body>
+
 </html>
