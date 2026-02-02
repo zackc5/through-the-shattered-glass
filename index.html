@@ -1,0 +1,2599 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Through the Shattered Glass [Beta]</title>
+  <style>
+    html, body { margin:0; padding:0; overflow:hidden; background:#000; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; }
+    #app { position:fixed; inset:0; }
+    canvas { display:block; }
+
+    #uiRoot { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+    .panel { width:min(680px, 94vw); background:rgba(0,0,0,0.72); border:1px solid rgba(255,255,255,0.12);
+      border-radius:16px; padding:24px; box-shadow:0 12px 44px rgba(0,0,0,0.6);
+      color:#e9eef5; pointer-events:auto;
+    }
+    .title { text-align:center; font-weight:900; letter-spacing:1px; font-size:44px; line-height:1.02; text-transform:uppercase; white-space:pre-line; }
+    .beta { text-align:center; margin-top:10px; color:#cdd6e3; opacity:0.92; letter-spacing:2px; }
+    .studio { text-align:center; margin-top:16px; color:#cdd6e3; opacity:0.42; font-size:11px; letter-spacing:3px; }
+
+     .btn{
+       width:100%;
+       margin-top:12px;
+       padding:15px 16px;
+       border-radius:14px;
+       border:1px solid rgba(255,255,255,0.18);
+       background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.05));
+       color:#e9eef5;
+       font-size:18px;
+       cursor:pointer;
+       box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+       transition: transform 120ms ease, background 160ms ease, border-color 160ms ease;
+     }
+    .btn:hover{
+      background: linear-gradient(180deg, rgba(255,255,255,0.15), rgba(255,255,255,0.07));
+      border-color: rgba(255,255,255,0.28);
+      transform: translateY(-1px);
+    }
+    .btn:active{
+      transform: translateY(0px) scale(0.99);
+    }
+
+
+    #hud { position:fixed; left:16px; top:16px; color:#e9eef5; font-size:14px; pointer-events:none; text-shadow:0 2px 12px rgba(0,0,0,0.65); display:none; }
+    #hint {
+  position:fixed;
+  left:50%;
+  bottom:18px;
+  transform:translateX(-50%);
+  color:#e9eef5;
+  background:rgba(0,0,0,0.72);
+  border:1px solid rgba(136,255,255,0.30);
+  padding:10px 14px;
+  border-radius:999px;
+  font-size:14px;
+  pointer-events:none;
+  display:none;
+  text-shadow:0 2px 12px rgba(0,0,0,0.65);
+  box-shadow:0 10px 24px rgba(0,0,0,0.55);
+}
+
+    }
+    #sub { position:fixed; left:50%; bottom:64px; transform:translateX(-50%); width:min(920px, 94vw);
+      color:#e9eef5; font-size:16px; line-height:1.35; text-align:center;
+      padding:10px 14px; border-radius:12px; background:rgba(0,0,0,0.55);
+      border:1px solid rgba(255,255,255,0.12); pointer-events:none; display:none;
+      text-shadow:0 2px 14px rgba(0,0,0,0.7);
+    }
+    #fade { position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; transition: opacity 350ms ease; }
+    #fade.on { opacity:1; }
+
+    #err {
+      position:fixed; left:12px; right:12px; bottom:12px;
+      padding:12px 14px; border-radius:12px;
+      border:1px solid rgba(255,80,80,0.35);
+      background:rgba(20,0,0,0.75);
+      color:#ffd7d7; font-size:13px; line-height:1.35;
+      display:none; white-space:pre-wrap;
+    }
+
+    .list { margin-top:10px; max-height:340px; overflow:auto; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; color:#e9eef5; }
+    .hr { height:1px; background:rgba(255,255,255,0.10); margin:14px 0; }
+    .tiny { font-size:12px; opacity:0.86; }
+    .center { text-align:center; }
+    .big { font-size:22px; font-weight:800; letter-spacing:1px; }
+
+    /* --- missing styles used by the menus --- */
+.muted{
+  text-align:center;
+  margin-top:10px;
+  color:#cdd6e3;
+  opacity:0.72;
+  font-size:12px;
+}
+
+.row{
+  display:flex;
+  gap:14px;
+  justify-content:center;
+  align-items:center;
+  margin-top:14px;
+}
+
+.row label{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  font-size:14px;
+  opacity:0.9;
+}
+
+#objective{
+  position:fixed;
+  right:16px;
+  top:16px;
+  width:min(340px, 92vw);
+  background:rgba(0,0,0,0.55);
+  border:1px solid rgba(255,255,255,0.14);
+  border-radius:14px;
+  padding:12px 14px;
+  color:#e9eef5;
+  font-size:13px;
+  line-height:1.35;
+  pointer-events:none;
+  text-shadow:0 2px 12px rgba(0,0,0,0.7);
+  display:none;
+}
+#objective .t{ font-weight:900; letter-spacing:1px; margin-bottom:6px; }
+#objective .s{ opacity:0.88; }
+#objective .b{ margin-top:8px; font-size:12px; opacity:0.78; }
+
+
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="uiRoot"></div>
+  <div id="hud"></div>
+  <div id="objective"></div>
+  <div id="hint"></div>
+  <div id="sub"></div>
+  <div id="fade"></div>
+  <div id="err"></div>
+
+  <script type="module">
+    // ---------- error overlay ----------
+    const errBox = document.getElementById("err");
+    function showErr(msg){ errBox.style.display="block"; errBox.textContent = String(msg); }
+    window.addEventListener("error", (e) => showErr("JS Error: " + (e?.message || e)));
+    window.addEventListener("unhandledrejection", (e) => showErr("Promise Error: " + (e?.reason?.message || e?.reason || e)));
+
+    // ---------- load Three.js ----------
+    let THREE = null;
+    async function loadThree(){
+      if (THREE) return THREE;
+      try {
+        THREE = await import("https://unpkg.com/three@0.160.0/build/three.module.js");
+        return THREE;
+      } catch (e1) {
+        try {
+          THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+          return THREE;
+        } catch (e2) {
+          throw new Error(
+            "Failed to load Three.js.\\n" +
+            "unpkg: " + (e1?.message || e1) + "\\n" +
+            "jsdelivr: " + (e2?.message || e2)
+          );
+        }
+      }
+    }
+
+    // ---------- helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const uiRoot = $("uiRoot");
+    const hud = $("hud");
+    const hint = $("hint");
+    const sub = $("sub");
+    const objectiveBox = $("objective");
+    const fade = $("fade");
+
+    const sleep = (ms) => new Promise(r=>setTimeout(r,ms));
+    function fadeToBlack(on){ on ? fade.classList.add("on") : fade.classList.remove("on"); }
+    let subTimer = null;
+    function showSub(text, ms=2600){
+      if (subTimer) { clearTimeout(subTimer); subTimer = null; }
+      sub.textContent = text;
+      sub.style.display = "block";
+      if (ms > 0) subTimer = setTimeout(()=> sub.style.display="none", ms);
+    }
+
+    function setObjective(title, lines=[]){
+  if (!title){
+    objectiveBox.style.display="none";
+    return;
+  }
+  objectiveBox.style.display="block";
+  objectiveBox.innerHTML =
+    "<div class='t'>OBJECTIVE</div>" +
+    "<div class='s'><b>"+title+"</b></div>" +
+    (lines.length ? ("<div class='b'>" + lines.map(l=>("• "+l)).join("<br>") + "</div>") : "");
+}
+
+   let hintTimer = null;
+function showHint(text, ms=1200){
+  hint.textContent = text;
+  hint.style.display = "block";
+  if (hintTimer){ clearTimeout(hintTimer); hintTimer = null; }
+  if (ms > 0) hintTimer = setTimeout(()=> hint.style.display="none", ms);
+}
+
+
+    // ---------- save/state ----------
+    const SAVE_KEY = (slot) => "tsg_save_" + slot;
+    function DEFAULT_STATE(){
+      return {
+        saveId:"slot1",
+        difficulty:"Normal",
+        mode:"Title", // Title | Surface | Bunker | Credits
+        hp:100, maxHp:100,
+        rocketParts:0,
+        crowbar:false,
+        rocks:0,
+        inBunker:false,
+        gotCode:false,
+        powerOn:false,
+        coreUnlocked:false,
+        collectibles:{},
+        journal:{},
+        px:0, py:1.8, pz:12,
+        yaw:0, pitch:0,
+        nightmareDeathsThisPlanet:0
+      };
+    }
+    function saveGame(s){ localStorage.setItem(SAVE_KEY(s.saveId), JSON.stringify(s)); }
+    function loadGame(slot="slot1"){
+      const raw = localStorage.getItem(SAVE_KEY(slot));
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+
+    const Game = { state: DEFAULT_STATE(), paused:false, controls:false, pointer:false };
+
+    // ---------- NEW GAME SAVE SLOT LOGIC ----------
+
+// slot1 = "Most Recent / Continue"
+// slot2 = first New Game
+// slot3 = second New Game
+
+function pickNewGameSlot(){
+  if (!loadGame("slot2")) return "slot2";
+  if (!loadGame("slot3")) return "slot3";
+  return "slot3"; // overwrite oldest if full
+}
+
+async function startNewGameWithDifficulty(diff){
+  const slot = pickNewGameSlot();
+
+  Game.state = DEFAULT_STATE();
+  Game.state.saveId = slot;
+  Game.state.difficulty = diff;
+
+  // save into chosen slot
+  saveGame(Game.state);
+
+ // mirror into slot1 as "Most Recent"
+const recent = { ...Game.state, saveId:"slot1", sourceSlot: slot };
+localStorage.setItem(SAVE_KEY("slot1"), JSON.stringify(recent));
+
+  await introToSurface();
+}
+
+
+    // ---------- content (NO backticks inside) ----------
+    const Content = {
+      notes: {
+        Terra01_Note2: {
+          title:"Gravity Observations",
+          text:
+            "Space here folds in strange ways.\\n" +
+            "The planet orbits closer to the event horizon each cycle.\\n\\n" +
+            "It's as if the black hole is watching us.\\n" +
+            "Pulling us.\\n\\n" +
+            "No readings make sense anymore."
+        },
+        Terra01_BloodWarning: {
+          title:"WARNING (Smeared in blood)",
+          text:
+            "THEY WERE US.\\n" +
+            "THE STAR BURNS IN OUR HEADS.\\n\\n" +
+            "DON'T LET IT IN."
+        },
+        Terra01_AIFragment: {
+          title:"AI SYSTEM FRAGMENT",
+          text:
+            "contaminati…n confirm..d\\n" +
+            "Evac protoc..ls denied\\n" +
+            "Auton…ous overr…e detect…\\n\\n\\n" +
+            "YOU ARE NOT ALONE"
+        }
+      },
+      audioLogs: {
+        Terra01_Audio1: {
+          title:"Captain’s Log – Day 3 (Audio)",
+          text:
+            "We felt the tremors again.\\n" +
+            "At 0300 hours, Specialist Kein said he heard someone crying in the engine room.\\n\\n" +
+            "He opened the hatch… and screamed.\\n" +
+            "He won’t stop screaming.\\n\\n" +
+            "We sealed the lower level. No one goes down.\\n\\n" +
+            "If you’re hearing this… don’t follow us."
+        },
+        Terra01_AudioSurvivor: {
+          title:"Survivor Message (Audio)",
+          text:
+            "They see light. If you turn it off… they pause.\\n\\n" +
+            "I hope someone… anyone hears this.\\n" +
+            "My name is Elian Ward—please burn this place down if you make it off."
+        }
+      },
+      collectiblesInfo: {
+        Crowbar: "A heavy crowbar. Close-range defense. Can stun humanoids.",
+        RocketPart_A: "Rocket Part: Reactor housing.",
+        RocketPart_B: "Rocket Part: Fuel cell assembly.",
+        RocketPart_C: "Rocket Part: Flight computer module.",
+        RocketPart_D: "Rocket Part: Hull plating segment.",
+        Terra01_Rock: "A fist-sized rock. Throwable. Can temporarily paralyze humanoids.",
+        ShipHelpLog: "Distorted emergency transmission from the crash site.",
+        "???_TeaserArtifact_01": "A shard that hums with cyan light.",
+        "???_TeaserArtifact_02": "A scorched insignia from an unknown crew."
+
+      },
+      allCollectiblesList: [
+        "Crowbar",
+        "RocketPart_A","RocketPart_B","RocketPart_C","RocketPart_D",
+        "Terra01_Rock",
+        "???_TeaserArtifact_01",
+        "???_TeaserArtifact_02"
+      ]
+    };
+
+    // ---------- UI ----------
+    function makeBtn(text){
+      const b = document.createElement("button");
+      b.className="btn";
+      b.textContent=text;
+      return b;
+    }
+
+    const titlePanel = document.createElement("div");
+    titlePanel.className="panel";
+    titlePanel.innerHTML =
+      '<div class="title">Through the\\nShattered Glass</div>' +
+      '<div class="beta">[BETA]</div>';
+
+    const mainMenu = document.createElement("div");
+    const playMenu = document.createElement("div");
+    playMenu.style.display="none";
+
+    // --- Main Menu buttons (FIX #6) ---
+const btnPlay = makeBtn("Play");
+const btnSettings = makeBtn("Settings");
+const btnQuit = makeBtn("Quit Game");
+
+// Put them into main menu
+mainMenu.append(btnPlay, btnSettings, btnQuit);
+
+// Wire up settings + quit
+btnSettings.onclick = () => alert("Settings will be added later.");
+btnQuit.onclick = () => {
+  showSub("Quit is disabled in browser builds.", 2200);
+};
+
+
+// --- play menu pages ---
+const playHome = document.createElement("div");
+const newGameMenu = document.createElement("div");
+const loadMenu = document.createElement("div");
+
+newGameMenu.style.display="none";
+loadMenu.style.display="none";
+
+// play home buttons
+const btnNew = makeBtn("New Game");
+const btnLoad = makeBtn("Load Game");
+const btnBack = makeBtn("Back");
+playHome.append(btnNew, btnLoad, btnBack);
+
+// New Game difficulty choices (no radio)
+const ngTitle = document.createElement("div");
+ngTitle.className = "big center";
+ngTitle.textContent = "Choose Difficulty";
+
+// --- Difficulty option buttons + descriptions (FIX #5) ---
+const btnNormal = makeBtn("Normal");
+const normalDesc = document.createElement("div");
+normalDesc.className = "muted";
+normalDesc.style.textAlign = "left";
+normalDesc.style.marginTop = "6px";
+normalDesc.style.marginBottom = "12px";
+normalDesc.textContent = "Infinite respawns. Recommended for first playthrough.";
+
+const btnNightmare = makeBtn("Nightmare");
+const nightDesc = document.createElement("div");
+nightDesc.className = "muted";
+nightDesc.style.textAlign = "left";
+nightDesc.style.marginTop = "6px";
+nightDesc.style.marginBottom = "12px";
+nightDesc.textContent = "One life per planet. Death restarts the current planet.";
+
+
+btnNormal.onclick = async ()=>{
+  await startNewGameWithDifficulty("Normal");
+};
+
+btnNightmare.onclick = async ()=>{
+  await startNewGameWithDifficulty("Nightmare");
+};
+
+const btnNGBack = makeBtn("Back");
+
+newGameMenu.append(
+  ngTitle,
+  btnNormal, normalDesc,
+  btnNightmare, nightDesc,
+  btnNGBack
+);
+
+// Load menu slots + delete
+const ldTitle = document.createElement("div");
+ldTitle.className = "big center";
+ldTitle.textContent = "Load Game";
+
+function slotRow(slotName, label){
+  const wrap = document.createElement("div");
+  wrap.className = "row";
+  wrap.style.justifyContent = "space-between";
+  wrap.style.gap = "10px";
+
+  const left = document.createElement("div");
+  left.style.flex = "1";
+
+  const t = document.createElement("div");
+  t.style.fontWeight = "800";
+  t.textContent = label;
+
+  const meta = document.createElement("div");
+  meta.className = "tiny";
+  meta.style.opacity = "0.85";
+
+  const data = loadGame(slotName);
+  if (!data){
+    meta.textContent = "Empty";
+  } else {
+meta.textContent =
+  (data.mode || "Surface") +
+  " | Parts " + (data.rocketParts || 0) + "/4" +
+  " | " + (data.difficulty || "Normal");
+  }
+
+  left.append(t, meta);
+
+  const btnLoadSlot = makeBtn("Load");
+  btnLoadSlot.style.width = "140px";
+
+  const btnDelete = makeBtn("Delete");
+  btnDelete.style.width = "140px";
+  btnDelete.style.borderColor = "rgba(255,80,80,0.35)";
+  btnDelete.style.background = "linear-gradient(180deg, rgba(255,80,80,0.10), rgba(255,80,80,0.04))";
+
+  btnLoadSlot.onclick = async ()=>{
+    const s = loadGame(slotName);
+    if (!s){ alert("That slot is empty."); return; }
+    Game.state = s;
+    await resumeFromSave();
+  };
+
+  btnDelete.onclick = ()=>{
+  if (!confirm("Delete this save?")) return;
+
+  // delete the chosen slot
+  localStorage.removeItem(SAVE_KEY(slotName));
+
+  // if Save 1 (Most Recent) is a mirror of this slot, delete it too
+  const recent = loadGame("slot1");
+  if (recent && recent.sourceSlot === slotName){
+    localStorage.removeItem(SAVE_KEY("slot1"));
+  }
+
+  showPlayMenu("load");
+};
+
+
+  wrap.append(left, btnLoadSlot, btnDelete);
+  return wrap;
+}
+
+const slotsBox = document.createElement("div");
+slotsBox.className = "list";
+
+const btnLoadBack = makeBtn("Back");
+
+loadMenu.append(ldTitle, slotsBox, btnLoadBack);
+
+// helper to switch play menu pages
+function showPlayMenu(page){
+  playHome.style.display = (page==="home") ? "" : "none";
+  newGameMenu.style.display = (page==="new") ? "" : "none";
+  loadMenu.style.display = (page==="load") ? "" : "none";
+
+  if (page==="load"){
+    slotsBox.innerHTML = "";
+    slotsBox.append(
+      slotRow("slot1", "Save 1 (Most Recent)"),
+      document.createElement("div"),
+      slotRow("slot2", "Save 2"),
+      document.createElement("div"),
+      slotRow("slot3", "Save 3")
+    );
+    // tiny separators
+    [...slotsBox.children].forEach((ch,i)=>{
+      if (ch.tagName==="DIV" && ch.className==="" ){
+        ch.className = "hr";
+        ch.style.margin = "10px 0";
+      }
+    });
+  }
+}
+
+playMenu.append(playHome, newGameMenu, loadMenu);
+
+
+    const studio = document.createElement("div");
+    studio.className="studio";
+    studio.textContent="RUTHLESS STUDIOS";
+
+    titlePanel.append(mainMenu, playMenu, studio);
+    uiRoot.appendChild(titlePanel);
+
+    // Pause
+    const pausePanel = document.createElement("div");
+    pausePanel.className="panel";
+    pausePanel.style.display="none";
+    const pTitle = document.createElement("div");
+    pTitle.className="title";
+    pTitle.style.fontSize="34px";
+    pTitle.textContent="PAUSED";
+    const btnResume = makeBtn("Resume");
+    const btnPSettings = makeBtn("Settings");
+    const btnCollect = makeBtn("Collectibles");
+    const btnSaveQuit = makeBtn("Save and Quit");
+    pausePanel.append(pTitle, btnResume, btnPSettings, btnCollect, btnSaveQuit);
+    uiRoot.appendChild(pausePanel);
+
+    // Collectibles panel
+    const collPanel = document.createElement("div");
+    collPanel.className="panel";
+    collPanel.style.display="none";
+    const cTitle = document.createElement("div");
+    cTitle.className="title";
+    cTitle.style.fontSize="28px";
+    cTitle.textContent="COLLECTIBLES";
+    const collList = document.createElement("div");
+    collList.className="list";
+    const btnCollBack = makeBtn("Back");
+    collPanel.append(cTitle, collList, btnCollBack);
+    uiRoot.appendChild(collPanel);
+
+    // Journal panel
+    const journalPanel = document.createElement("div");
+    journalPanel.className="panel";
+    journalPanel.style.display="none";
+    const jTitle = document.createElement("div");
+    jTitle.className="title";
+    jTitle.style.fontSize="28px";
+    jTitle.textContent="JOURNAL";
+    const journalList = document.createElement("div");
+    journalList.className="list";
+    const btnJClose = makeBtn("Close");
+    journalPanel.append(jTitle, journalList, btnJClose);
+    uiRoot.appendChild(journalPanel);
+
+    // Credits
+    const creditsPanel = document.createElement("div");
+    creditsPanel.className="panel";
+    creditsPanel.style.display="none";
+    const crTitle = document.createElement("div");
+    crTitle.className="title";
+    crTitle.style.fontSize="34px";
+    crTitle.textContent="CREDITS";
+    const crBody = document.createElement("div");
+    crBody.className="list";
+    const thanks = document.createElement("div");
+    thanks.className="muted center";
+    thanks.innerHTML =
+      "<div class='hr'></div>" +
+      "<div class='big'>Thank you for testing out the beta.</div>" +
+      "<div class='tiny' style='margin-top:8px;'>Press Enter to return to title.</div>";
+    creditsPanel.append(crTitle, crBody, thanks);
+    uiRoot.appendChild(creditsPanel);
+
+    function closePanels(){
+      pausePanel.style.display="none";
+      collPanel.style.display="none";
+      journalPanel.style.display="none";
+      creditsPanel.style.display="none";
+    }
+
+    // ---------- audio (procedural ambience) ----------
+    const AudioSys = (() => {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      let started=false;
+      const master = ctx.createGain();
+      master.gain.value = 0.55;
+      master.connect(ctx.destination);
+      let layers = [];
+      let fireLayer = null;
+
+      function ensure(){ if(started) return; started=true; ctx.resume(); }
+      function stopAll(){
+        layers.forEach(l=>{ try{l.stop();}catch{} });
+        layers = [];
+        // also stop the ship fire layer
+        if (fireLayer){
+          try{ fireLayer.stop(); }catch{}
+          fireLayer = null;
+        }
+      }
+
+
+      function noiseLayer(gainVal, lpFreq){
+        const bufferSize = 2*ctx.sampleRate;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for(let i=0;i<bufferSize;i++) data[i] = (Math.random()*2-1)*0.65;
+        const src = ctx.createBufferSource();
+        src.buffer = buffer; src.loop=true;
+        const lp = ctx.createBiquadFilter();
+        lp.type="lowpass"; lp.frequency.value = lpFreq;
+        const g = ctx.createGain(); g.gain.value=gainVal;
+        src.connect(lp); lp.connect(g); g.connect(master);
+        return { start(){src.start();}, stop(){src.stop();}, setGain(v){g.gain.value=v;} };
+      }
+
+function fireCrackle(){
+  // crackle = filtered noise + random pops
+  const n = noiseLayer(0.0, 1400);
+  let popT = null;
+
+  return {
+    start(){
+      n.start();
+      popT = setInterval(()=>{
+        // random quick pops
+        n.setGain(0.03 + Math.random()*0.07);
+        setTimeout(()=> n.setGain(0.0), 40 + Math.random()*90);
+      }, 90 + Math.random()*90);
+    },
+    stop(){
+      try{ n.stop(); }catch{}
+      if (popT) clearInterval(popT);
+      popT = null;
+    },
+    setIntensity(v){
+      // v 0..1
+      n.setGain(0.02 * v);
+    }
+  };
+}
+
+
+      function hum(freq, gainVal){
+        const osc = ctx.createOscillator();
+        osc.type="sine"; osc.frequency.value=freq;
+        const g = ctx.createGain(); g.gain.value=gainVal;
+        osc.connect(g); g.connect(master);
+        return { start(){osc.start();}, stop(){osc.stop();}, setFreq(v){osc.frequency.value=v;} };
+      }
+
+      function surface(){
+        if (!started) return;
+        stopAll();
+        const wind = noiseLayer(0.16, 520);
+        const h = hum(38, 0.08);
+        const r = hum(18, 0.05);
+        wind.start(); h.start();
+        layers=[wind,h,r];
+        const t=setInterval(()=>{ h.setFreq(35+Math.random()*10); wind.setGain(0.08+Math.random()*0.05); }, 1600);
+        layers.push({ stop(){ clearInterval(t); } });
+      }
+
+      function bunker(){
+       if (!started) return;
+        stopAll();
+        const air=noiseLayer(0.06, 320);
+        const mech=hum(62,0.10);
+        air.start(); mech.start();
+        layers=[air,mech];
+        const t=setInterval(()=>{ mech.setFreq(55+Math.random()*20); }, 1200);
+        layers.push({ stop(){ clearInterval(t); } });
+      }
+
+      function sting(){
+        ensure();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type="sawtooth"; osc.frequency.value=180;
+        g.gain.value=0.0001;
+        osc.connect(g); g.connect(master);
+        const now=ctx.currentTime;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.45, now+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now+0.25);
+        osc.start(); osc.stop(now+0.26);
+      }
+
+      function staticBurst(){
+        ensure();
+        const s=noiseLayer(0.16, 2200);
+        s.start();
+        setTimeout(()=>{ try{s.stop();}catch{} }, 700);
+      }
+
+      function setFire(on, intensity=1){
+  // only try to resume audio after a user gesture has happened
+  if (!started) return;
+  
+  if (on){
+    if (!fireLayer){
+      fireLayer = fireCrackle();
+      fireLayer.start();
+    }
+    fireLayer.setIntensity(intensity);
+  } else {
+    if (fireLayer){
+      fireLayer.stop();
+      fireLayer = null;
+    }
+  }
+}
+
+return { ensure, surface, bunker, stopAll, sting, staticBurst, setFire };
+
+    })();
+
+    // ---------- Three.js runtime ----------
+    let T, renderer, scene, camera;
+    let yaw=0, pitch=0;
+    let keys = {};
+    let last = performance.now();
+
+    let raycaster, forward;
+    let interactables = [];
+    let projectiles = [];
+
+    let flashlight, headLight;
+
+    const orbit = { t:0 };
+    const Monster = {
+      mesh:null,
+      state:"patrol", // patrol | chase | stunned
+      stunUntil:0,
+      patrol:[],
+      patrolIndex:0,
+      speedPatrol:1.1,
+      speedChase:3.1,
+      detectRange:18,
+      attackRange:1.6,
+      damageCD:0,
+      lastSeen:0
+    };
+
+    function addCollectible(id){ Game.state.collectibles[id]=true; }
+    function addJournal(id){ Game.state.journal[id]=true; }
+
+    function lockMouse(){ renderer.domElement.requestPointerLock(); }
+    function unlockMouse(){ document.exitPointerLock(); }
+
+    document.addEventListener("pointerlockchange", ()=>{
+      Game.pointer = (document.pointerLockElement===renderer?.domElement);
+    });
+
+    window.addEventListener("keydown", (e)=> keys[e.code]=true);
+    window.addEventListener("keyup", (e)=> keys[e.code]=false);
+
+    document.addEventListener("mousemove", (e)=>{
+      if (!renderer || document.pointerLockElement !== renderer.domElement) return;
+      if (!Game.controls || Game.paused) return;
+      const sens=0.002;
+      yaw -= e.movementX*sens;
+      pitch -= e.movementY*sens;
+      if (pitch<-1.25) pitch=-1.25;
+      if (pitch> 1.25) pitch= 1.25;
+    });
+
+    async function initThree(){
+      if (renderer) return;
+      T = await loadThree();
+      const app = document.getElementById("app");
+      renderer = new T.WebGLRenderer({ antialias:true });
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      app.innerHTML="";
+      app.appendChild(renderer.domElement);
+
+      scene = new T.Scene();
+      camera = new T.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1200);
+      camera.rotation.order="YXZ";
+      camera.position.set(0,1.8,5);
+      scene.add(camera);
+
+      raycaster = new T.Raycaster();
+      forward = new T.Vector3();
+
+      flashlight = new T.SpotLight(0xffffff, 2.0, 26, Math.PI/7, 0.35, 1.0);
+      flashlight.visible = true;
+      camera.add(flashlight);
+      camera.add(flashlight.target);
+      flashlight.target.position.set(0,0,-1);
+
+      headLight = new T.PointLight(0xffffff, 0.02, 3); // MUCH dimmer
+      camera.add(headLight);
+
+      window.addEventListener("resize", ()=>{
+        camera.aspect = innerWidth/innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+      });
+
+      renderer.domElement.addEventListener("click", ()=>{
+        AudioSys.ensure();
+        if (Game.state.mode!=="Title" && Game.state.mode!=="Credits" && Game.controls && !Game.paused) lockMouse();
+      });
+    }
+
+    function clearScene(){
+      while(scene.children.length) scene.remove(scene.children[0]);
+      scene.add(camera);
+      interactables=[];
+      projectiles=[];
+      Monster.mesh=null;
+      scene.userData = {};
+    }
+
+    function addStars(){
+      const starCount=1400;
+      const geo=new T.BufferGeometry();
+      const pos=new Float32Array(starCount*3);
+      for(let i=0;i<starCount;i++){
+        const r=900;
+        pos[i*3+0]=(Math.random()-0.5)*r;
+        pos[i*3+1]=Math.random()*420+40;
+        pos[i*3+2]=(Math.random()-0.5)*r;
+      }
+      geo.setAttribute("position", new T.BufferAttribute(pos,3));
+      const mat=new T.PointsMaterial({ color:0xffffff, size:1.8 });
+      scene.add(new T.Points(geo,mat));
+    }
+
+    function addBlackHoleAndPlanets(){
+      const bh = new T.Mesh(new T.CircleGeometry(18,64), new T.MeshBasicMaterial({ color:0x000000 }));
+      bh.position.set(0, 120, -240);
+      bh.lookAt(0,0,0);
+      scene.add(bh);
+
+      const ring = new T.Mesh(
+        new T.RingGeometry(18.5,24.5,64),
+        new T.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.10, side:T.DoubleSide })
+      );
+      ring.position.copy(bh.position);
+      ring.rotation.set(0.25,0.2,0.1);
+      scene.add(ring);
+
+      const p1 = new T.Mesh(new T.SphereGeometry(7,24,18), new T.MeshBasicMaterial({ color:0x777777 }));
+      const p2 = new T.Mesh(new T.SphereGeometry(5.5,22,16), new T.MeshBasicMaterial({ color:0x555555 }));
+      const p3 = new T.Mesh(new T.SphereGeometry(4.2,20,14), new T.MeshBasicMaterial({ color:0x666666 }));
+      scene.add(p1,p2,p3);
+
+      p1.userData.orb={ r:52,  speed:0.18, phase:0.0, base:bh.position.clone() };
+      p2.userData.orb={ r:78,  speed:0.12, phase:1.4, base:bh.position.clone() };
+      p3.userData.orb={ r:108, speed:0.09, phase:2.1, base:bh.position.clone() };
+
+      scene.userData.bh = { bh, ring, planets:[p1,p2,p3] };
+    }
+
+    function updateOrbits(dt){
+      orbit.t += dt;
+      const d = scene.userData.bh;
+      if (!d) return;
+      d.planets.forEach(p=>{
+        const o=p.userData.orb;
+        const ang=orbit.t*o.speed + o.phase;
+        p.position.set(
+          o.base.x + Math.cos(ang)*o.r,
+          o.base.y + Math.sin(ang*0.7)*8,
+          o.base.z + Math.sin(ang)*o.r
+        );
+      });
+      d.ring.material.opacity = 0.08 + Math.abs(Math.sin(orbit.t*0.6))*0.06;
+    }
+
+    function updateGroundFog(dt){
+  if (Game.state.mode!=="Surface") return;
+  const gf = scene.userData.groundFog;
+  if (!gf) return;
+
+  // keep centered on player
+  gf.mesh.position.x = camera.position.x;
+  gf.mesh.position.z = camera.position.z;
+
+  // slow drift
+  gf.tex.offset.x += dt * 0.02;
+  gf.tex.offset.y += dt * 0.015;
+}
+
+
+    function addInteractable(id, kind, prompt, pos, color){
+  // Invisible trigger
+  const mesh = new T.Mesh(
+    new T.SphereGeometry(0.45, 10, 8),
+    new T.MeshBasicMaterial({ transparent:true, opacity:0.0 })
+  );
+  mesh.position.copy(pos);
+  scene.add(mesh);
+
+  // Small ground ring marker (subtle, not random cubes)
+  const ring = new T.Mesh(
+    new T.RingGeometry(0.20, 0.28, 18),
+    new T.MeshBasicMaterial({ color: color ?? 0xffffff, transparent:true, opacity:0.45, side:T.DoubleSide })
+  );
+  ring.position.set(pos.x, 0.12, pos.z);
+  ring.rotation.x = -Math.PI/2;
+  scene.add(ring);
+
+  interactables.push({ id, kind, prompt, mesh, ring });
+}
+
+
+    function findInteractable(){
+      camera.getWorldDirection(forward);
+      raycaster.set(camera.position, forward);
+      const hits = raycaster.intersectObjects(interactables.map(i=>i.mesh), false);
+      if (!hits.length) return null;
+      if (hits[0].distance>2.4) return null;
+      return interactables.find(i=>i.mesh===hits[0].object) || null;
+    }
+
+    function makeTextSprite(text){
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "rgba(0,0,0,0.55)";
+  ctx.fillRect(0, 18, canvas.width, 92);
+
+  ctx.font = "bold 52px system-ui, Segoe UI, Arial";
+  ctx.fillStyle = "#88ffff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, canvas.width/2, canvas.height/2 + 6);
+
+  const tex = new T.CanvasTexture(canvas);
+  const mat = new T.SpriteMaterial({
+  map: tex,
+  transparent: true,
+  fog: false,        // ✅ ignore fog
+  depthTest: false   // ✅ always drawn even if behind stuff
+});
+
+const spr = new T.Sprite(mat);
+spr.renderOrder = 10000;      // draw after everything
+spr.scale.set(60, 15, 1);     // bigger so you can see it far away
+return spr;
+
+}
+
+function makeFogTexture(T){
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+
+  // soft blotches
+  g.fillStyle = "black";
+  g.fillRect(0,0,256,256);
+
+  for (let i=0;i<220;i++){
+    const x = Math.random()*256, y = Math.random()*256;
+    const r = 10 + Math.random()*34;
+    const grd = g.createRadialGradient(x,y,0,x,y,r);
+    grd.addColorStop(0, "rgba(255,255,255,0.10)");
+    grd.addColorStop(1, "rgba(255,255,255,0.0)");
+    g.fillStyle = grd;
+    g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
+  }
+
+  const tex = new T.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = T.RepeatWrapping;
+  tex.repeat.set(10, 10);
+  return tex;
+}
+
+function addGroundFog(T){
+  const tex = makeFogTexture(T);
+  const mat = new T.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    opacity: 0.14,
+    depthWrite: false
+    fog: false,
+    blending: T.AdditiveBlending
+  });
+
+  const fog = new T.Mesh(new T.PlaneGeometry(220, 220), mat);
+  fog.rotation.x = -Math.PI/2;
+  fog.position.y = 0.18;
+  fog.renderOrder = 999; // draw late
+  scene.add(fog);
+
+  scene.userData.groundFog = { mesh: fog, tex };
+}
+
+
+    // ---------- surface ----------
+    function buildSurface(fromRestart){
+      clearScene();
+      scene.background = new T.Color(0x000000);
+      scene.fog = new T.FogExp2(0x090000, 0.0065);
+
+      const hemi = new T.HemisphereLight(0xffffff, 0x110000, 0.22);
+      const dir  = new T.DirectionalLight(0xffffff, 0.14);
+      dir.position.set(10,20,6);
+      scene.add(hemi,dir);
+
+      const ground = new T.Mesh(
+        new T.PlaneGeometry(520,520,1,1),
+        new T.MeshStandardMaterial({ color:0x6b2a18, roughness:1 })
+      );
+      ground.rotation.x=-Math.PI/2;
+      scene.add(ground);
+      addGroundFog(T);
+
+      // Dunes/mounds
+      for (let i=0;i<28;i++){
+        const m = new T.Mesh(
+        new T.SphereGeometry(4 + Math.random()*10, 16, 12),
+        new T.MeshStandardMaterial({ color:0x5e2416, roughness:1 })
+      );
+      m.scale.y = 0.25 + Math.random()*0.25;
+      m.position.set((Math.random()-0.5)*260, 0.8, (Math.random()-0.5)*260);
+      scene.add(m);
+    }
+
+      // Debris near ship
+      for (let i=0;i<20;i++){
+        const d = new T.Mesh(
+        new T.BoxGeometry(0.8+Math.random()*2.5, 0.3+Math.random()*0.8, 0.8+Math.random()*2.5),
+        new T.MeshStandardMaterial({ color:0x2d2d2d, roughness:1 })
+      );
+      d.position.set((Math.random()-0.5)*18, 0.25, (Math.random()-0.5)*18);
+      d.rotation.y = Math.random()*Math.PI;
+      scene.add(d);
+    }
+
+     const rockColliders = [];
+      for (let i=0;i<60;i++){
+        const radius = 1.0 + Math.random()*2.2;
+        const r = new T.Mesh(
+          new T.DodecahedronGeometry(radius, 0),
+          new T.MeshStandardMaterial({ color:0x4a1d12, roughness:1 })
+        );
+        r.position.set((Math.random()-0.5)*240, radius*0.35, (Math.random()-0.5)*240);
+        r.rotation.set(Math.random()*2,Math.random()*2,Math.random()*2);
+        scene.add(r);
+
+        rockColliders.push({ x:r.position.x, z:r.position.z, r: radius*0.85 });
+      }
+      scene.userData.rockColliders = rockColliders;
+
+// ship colliders (simple circles on XZ plane)
+scene.userData.shipColliders = [
+  { x: 0.0,  z: 0.0,  r: 5.2 },
+  { x: 6.2,  z: 0.2,  r: 3.2 },
+  { x: -7.2, z: -0.5, r: 3.4 }
+];
+
+
+      addStars();
+      addBlackHoleAndPlanets();
+
+      // ----- crashed plane wreck (visual group) -----
+const wreck = new T.Group();
+wreck.position.set(0, 0.0, 0);
+wreck.rotation.y = 0.12;
+
+// fuselage
+const fuselage = new T.Mesh(
+  new T.CylinderGeometry(1.45, 1.65, 18, 18, 1),
+  new T.MeshStandardMaterial({ color:0x2b2b2b, roughness:1, metalness:0.2 })
+);
+fuselage.rotation.z = Math.PI / 2;
+fuselage.position.set(0, 1.25, 0);
+wreck.add(fuselage);
+
+// nose (crumpled)
+const nose = new T.Mesh(
+  new T.ConeGeometry(1.55, 3.2, 18),
+  new T.MeshStandardMaterial({ color:0x242424, roughness:1, metalness:0.15 })
+);
+nose.rotation.z = Math.PI / 2;
+nose.position.set(8.8, 1.25, 0.3);
+nose.rotation.y = -0.2;
+wreck.add(nose);
+
+// tail section (broken)
+const tail = new T.Mesh(
+  new T.CylinderGeometry(1.2, 1.5, 6.5, 16),
+  new T.MeshStandardMaterial({ color:0x2a2a2a, roughness:1 })
+);
+tail.rotation.z = Math.PI / 2;
+tail.position.set(-9.5, 1.15, -0.6);
+tail.rotation.y = 0.35;
+wreck.add(tail);
+
+// wings (broken slabs)
+const wingMat = new T.MeshStandardMaterial({ color:0x2a2a2a, roughness:1, metalness:0.2 });
+
+const wingL = new T.Mesh(new T.BoxGeometry(8.5, 0.25, 3.2), wingMat);
+wingL.position.set(0.5, 1.15, 4.6);
+wingL.rotation.y = 0.08;
+wingL.rotation.z = -0.08;
+wreck.add(wingL);
+
+const wingR = new T.Mesh(new T.BoxGeometry(7.2, 0.25, 3.0), wingMat);
+wingR.position.set(-0.2, 1.05, -4.2);
+wingR.rotation.y = -0.12;
+wingR.rotation.z = 0.12;
+wreck.add(wingR);
+
+// vertical stabilizer (tail fin)
+const fin = new T.Mesh(new T.BoxGeometry(0.25, 2.3, 2.0), wingMat);
+fin.position.set(-11.1, 2.6, -0.2);
+fin.rotation.x = 0.2;
+fin.rotation.z = 0.15;
+wreck.add(fin);
+
+// scattered debris around wreck
+for (let i=0;i<22;i++){
+  const d = new T.Mesh(
+    new T.BoxGeometry(0.4+Math.random()*1.2, 0.15+Math.random()*0.5, 0.4+Math.random()*1.2),
+    new T.MeshStandardMaterial({ color:0x2d2d2d, roughness:1 })
+  );
+  d.position.set((Math.random()-0.5)*10, 0.15+Math.random()*0.6, (Math.random()-0.5)*10);
+  d.rotation.set(Math.random()*2, Math.random()*2, Math.random()*2);
+  wreck.add(d);
+}
+
+scene.add(wreck);
+
+// Simple ship interior "room" (teleport)
+const shipInterior = new T.Group();
+shipInterior.visible = false; // only show when inside
+scene.add(shipInterior);
+
+// interior box room
+const room = new T.Mesh(
+  new T.BoxGeometry(10, 4, 10),
+  new T.MeshStandardMaterial({ color:0x1b1b1b, roughness:1, side:T.BackSide })
+);
+room.position.set(0, 2, 30); // interior location far from outside
+shipInterior.add(room);
+
+// small flickering light
+const il = new T.PointLight(0x88ffff, 0.8, 18);
+il.position.set(0, 3.2, 30);
+shipInterior.add(il);
+
+scene.userData.shipInterior = { grp: shipInterior, inside:false, pos: new T.Vector3(0,1.8,30) };
+
+
+// Ship fire (light flicker)
+const fireLight = new T.PointLight(0xff7a2a, 0.0, 30);
+fireLight.position.set(2.2, 2.2, -2.2);
+scene.add(fireLight);
+
+// fire “sprite” plume (simple, obvious)
+const fireTex = (() => {
+  const c=document.createElement("canvas"); c.width=128; c.height=128;
+  const g=c.getContext("2d");
+  const grad=g.createRadialGradient(64,76,6,64,76,58);
+  grad.addColorStop(0,"rgba(255,220,120,0.85)");
+  grad.addColorStop(0.35,"rgba(255,120,40,0.55)");
+  grad.addColorStop(1,"rgba(0,0,0,0)");
+  g.fillStyle=grad; g.fillRect(0,0,128,128);
+  return new T.CanvasTexture(c);
+})();
+fireTex.wrapS = fireTex.wrapT = T.ClampToEdgeWrapping;
+
+const fireSprite = new T.Sprite(new T.SpriteMaterial({
+  map: fireTex,
+  transparent:true,
+  opacity: 0.0,
+  depthWrite:false
+}));
+fireSprite.position.set(2.2, 2.2, -2.2);
+fireSprite.scale.set(8, 8, 1);
+scene.add(fireSprite);
+
+// TV inside wreck (broken screen) + interactable
+const tv = new T.Mesh(
+  new T.BoxGeometry(0.9, 0.55, 0.35),
+  new T.MeshStandardMaterial({ color:0x1a1a1a, roughness:0.9 })
+);
+tv.position.set(1.4, 1.05, 0.4);
+tv.rotation.y = 0.9;
+wreck.add(tv);
+
+      const tvWorld = tv.getWorldPosition(new T.Vector3());
+addInteractable("ShipTVHelp","ShipHelpLog","Watch", tvWorld, 0xffffff);
+
+addInteractable("EnterShip","EnterShip","Enter ship", new T.Vector3(0,0.9,6), 0x88ffff);
+
+
+const tvScreen = new T.Mesh(
+  new T.PlaneGeometry(0.72, 0.4),
+  new T.MeshBasicMaterial({ color:0x111111 })
+);
+tvScreen.position.set(0.0, 0.0, 0.18);
+tv.add(tvScreen);
+
+
+
+      scene.userData.ship = { wreck, fireLight, fireSprite, fireGain:0 };
+
+      
+      
+      const beacon = new T.Mesh(
+        new T.CylinderGeometry(1.2,1.8,3.2,14),
+        new T.MeshStandardMaterial({ color:0x4a4a4a, roughness:1 })
+      );
+      beacon.position.set(220,1.6,-180);
+      scene.add(beacon);
+
+      const beaconLight = new T.PointLight(0xffffff, 1.1, 18);
+      beaconLight.position.set(220,4.5,-180);
+      beaconLight.userData.pulse=true;
+      scene.add(beaconLight);
+
+const beaconTop = new T.Mesh(
+  new T.SphereGeometry(1.1, 16, 12),
+  new T.MeshBasicMaterial({ color:0x88ffff })
+);
+beaconTop.position.set(220, 4.8, -180);
+scene.add(beaconTop);
+
+
+      // Beacon waypoint beam (ALWAYS visible)
+const beamMat = new T.MeshBasicMaterial({
+  color: 0x88ffff,
+  transparent: true,
+  opacity: 0.75,           // brighter
+  depthWrite: false,        // don't mess with depth
+  fog: false                // ✅ ignore surface fog
+});
+
+// Optional: additive glow if supported
+beamMat.blending = T.AdditiveBlending;
+
+const beam = new T.Mesh(
+  new T.CylinderGeometry(2.2, 2.2, 260, 18), // much thicker + taller
+  beamMat
+);
+
+beam.position.set(220, 130, -180);
+beam.renderOrder = 9999;     // draw late/on top
+scene.add(beam);
+
+
+      const beaconTag = { beam };
+
+      // Floating waypoint label
+const label = makeTextSprite("GO TO BEACON");
+label.position.set(220, 42, -180);
+scene.add(label);
+
+
+
+      // interactables on surface
+      for(let i=0;i<8;i++){
+        addInteractable("Terra01_Rock_"+i, "RockPickup", "Pick up rock",
+          new T.Vector3((Math.random()-0.5)*40,0.7,(Math.random()-0.5)*40), 0xbcbcbc);
+      }
+      addInteractable("???_TeaserArtifact_01", "Teaser", "Inspect strange shard", new T.Vector3(-34,0.7,-18), 0x88ffff);
+      addInteractable("???_TeaserArtifact_02", "Teaser", "Inspect scorched insignia", new T.Vector3(28,0.7,26), 0xffffff);
+      addInteractable("Terra01_Audio1", "AudioLog", "Play voice recording", new T.Vector3(58.5,0.8,-40.7), 0xffffff);
+
+      const beaconPos = new T.Vector3(220,0,-180);
+
+scene.userData.surface = {
+  shipPos: new T.Vector3(0,1.4,0),
+  stairPos: new T.Vector3(220-12, 0, -180+10),  // keep if you want stairs here
+  beaconPos,                             // ✅ add this
+  beaconLight,
+  beaconTag,
+  label
+};
+
+// Staircase / hatch entrance (looks intentional)
+const stairBase = new T.Mesh(
+  new T.CylinderGeometry(3.2, 3.6, 0.6, 24),
+  new T.MeshStandardMaterial({ color:0x2a2a2a, roughness:1 })
+);
+stairBase.position.set(210, 0.3, -165);
+scene.add(stairBase);
+
+const hatch = new T.Mesh(
+  new T.CylinderGeometry(2.2, 2.2, 0.25, 24),
+  new T.MeshStandardMaterial({ color:0x111111, roughness:0.9, metalness:0.2 })
+);
+hatch.position.set(210, 0.65, -165);
+scene.add(hatch);
+
+const rim = new T.Mesh(
+  new T.TorusGeometry(2.25, 0.12, 12, 28),
+  new T.MeshStandardMaterial({ color:0x88ffff, roughness:0.4, metalness:0.2 })
+);
+rim.position.set(210, 0.72, -165);
+rim.rotation.x = Math.PI/2;
+scene.add(rim);
+
+
+
+
+      if (fromRestart){
+  camera.position.set(0,1.8,12); yaw=0; pitch=0;   // was z=5
+} else {
+  camera.position.set(Game.state.px||0, Game.state.py||1.8, Game.state.pz||12);
+  yaw = Game.state.yaw||0; pitch = Game.state.pitch||0;
+}
+
+}
+
+    async function startSurface(fromRestart){
+      await initThree();
+      Game.state.mode="Surface";
+      Game.state.inBunker=false;
+      Game.paused=false;
+      Game.controls=true;
+      closePanels();
+      titlePanel.style.display="none";
+      creditsPanel.style.display="none";
+      hud.style.display="";
+      hint.style.display="";
+      buildSurface(fromRestart);
+      AudioSys.surface();
+      saveGame(Game.state);
+    }
+    // ---------- bunker ----------
+    function spawnMonster(){
+      const m = new T.Mesh(
+        new T.CapsuleGeometry(0.45, 1.0, 6, 12),
+        new T.MeshStandardMaterial({ color:0x2a2a2a, roughness:1 })
+      );
+      m.position.set(0,1.0,-52);
+      scene.add(m);
+      Monster.mesh=m;
+      Monster.state="patrol";
+      Monster.patrol=[
+        new T.Vector3(0,1.0,-52),
+        new T.Vector3(8,1.0,-62),
+        new T.Vector3(-10,1.0,-74),
+        new T.Vector3(2,1.0,-88)
+      ];
+      Monster.patrolIndex=0;
+      Monster.damageCD=0;
+      Monster.lastSeen=0;
+    }
+
+    function buildBunker(){
+      clearScene();
+      scene.background = new T.Color(0x000000);
+      scene.fog = new T.FogExp2(0x050000, 0.018);
+
+      const hemi = new T.HemisphereLight(0xffffff, 0x000000, 0.25);
+      const dir  = new T.DirectionalLight(0xffffff, 0.10);
+      dir.position.set(4,8,2);
+      scene.add(hemi,dir);
+
+      const floorMat = new T.MeshStandardMaterial({ color:0x1a1a1a, roughness:1 });
+      const wallMat  = new T.MeshStandardMaterial({ color:0x242424, roughness:1 });
+
+      function corridor(z){
+        const floor = new T.Mesh(new T.BoxGeometry(10,0.5,14), floorMat);
+        floor.position.set(0,0.0,z);
+        scene.add(floor);
+        const L = new T.Mesh(new T.BoxGeometry(0.6,3.5,14), wallMat); L.position.set(-5.2,1.6,z); scene.add(L);
+        const R = new T.Mesh(new T.BoxGeometry(0.6,3.5,14), wallMat); R.position.set( 5.2,1.6,z); scene.add(R);
+        const C = new T.Mesh(new T.BoxGeometry(10,0.4,14), wallMat);  C.position.set(0,3.3,z); scene.add(C);
+      }
+      for(let i=0;i<8;i++) corridor(-10 - i*14);
+
+      function room(x,z,w,d){
+        const base = new T.Mesh(new T.BoxGeometry(w,0.5,d), floorMat); base.position.set(x,0.0,z); scene.add(base);
+        const back = new T.Mesh(new T.BoxGeometry(w,3.5,0.6), wallMat); back.position.set(x,1.6,z-d/2); scene.add(back);
+        const front= new T.Mesh(new T.BoxGeometry(w,3.5,0.6), wallMat); front.position.set(x,1.6,z+d/2); scene.add(front);
+        const left = new T.Mesh(new T.BoxGeometry(0.6,3.5,d), wallMat); left.position.set(x-w/2,1.6,z); scene.add(left);
+        const right= new T.Mesh(new T.BoxGeometry(0.6,3.5,d), wallMat); right.position.set(x+w/2,1.6,z); scene.add(right);
+        const ceil = new T.Mesh(new T.BoxGeometry(w,0.4,d), wallMat); ceil.position.set(x,3.3,z); scene.add(ceil);
+      }
+      room(-16,-36,14,12);
+      room(16,-50,14,12);
+      room(0,-92,18,14);
+
+      // flicker lights
+      const lights=[];
+      for(let i=0;i<9;i++){
+        const l=new T.PointLight(0xffffff,0.45,18);
+        l.position.set((Math.random()-0.5)*2,2.6,-18-i*12);
+        scene.add(l);
+        lights.push(l);
+      }
+      scene.userData.bunkerLights=lights;
+
+// emergency ambient so player can always see shapes
+const amb = new T.AmbientLight(0x88ffff, 0.06);
+scene.add(amb);
+
+
+      // bunker interactables
+      addInteractable("Terra01_Note2","Note","Read note", new T.Vector3(-16,0.9,-36), 0xffffff);
+      addInteractable("Terra01_BloodWarning","Note","Read warning", new T.Vector3(1.0,0.9,-64), 0xff4444);
+      addInteractable("Terra01_AudioSurvivor","AudioLog","Play distorted audio", new T.Vector3(-1.0,0.9,-72), 0xffffff);
+      addInteractable("Terra01_AIFragment","Note","Access fragment", new T.Vector3(0.5,0.9,-86), 0xffffff);
+
+      addInteractable("Crowbar","Crowbar","Pick up crowbar", new T.Vector3(16,0.9,-50), 0xdddddd);
+
+      addInteractable("RocketPart_A","RocketPart","Take rocket part", new T.Vector3(0,0.9,-28), 0xffffff);
+      addInteractable("RocketPart_B","RocketPart_Code","Take rocket part (requires code)", new T.Vector3(18,0.9,-50), 0xffffff);
+      addInteractable("PowerSwitch","PowerSwitch","Restore power", new T.Vector3(-18,0.9,-36), 0x88ffff);
+      addInteractable("RocketPart_C","RocketPart_Power","Take rocket part (requires power)", new T.Vector3(-14,0.9,-36), 0xffffff);
+      addInteractable("CoreLock","CoreLock","Unlock core seal", new T.Vector3(0,0.9,-90), 0x88ffff);
+      addInteractable("RocketPart_D","RocketPart_Core","Take rocket part (core sealed)", new T.Vector3(0,0.9,-98), 0xffffff);
+
+      for(let i=0;i<6;i++){
+        addInteractable("Terra01_Rock_B_"+i, "RockPickup","Pick up rock",
+          new T.Vector3((Math.random()-0.5)*6,0.8,-40-Math.random()*50), 0xbcbcbc);
+      }
+
+      camera.position.set(0,1.8,-8);
+      yaw=0; pitch=0;
+      flashlight.distance=30;
+      flashlight.intensity=2.4;
+
+      // bunker exit trigger: go back to surface
+      scene.userData.exitPos = new T.Vector3(0,0,-6);
+    }
+
+    async function enterBunker(){
+      Game.controls=false;
+      unlockMouse();
+      fadeToBlack(true);
+      showSub("Descending…", 1100);
+      await sleep(900);
+
+      Game.state.mode="Bunker";
+      Game.state.inBunker=true;
+      saveGame(Game.state);
+
+      buildBunker();
+      AudioSys.bunker();
+
+      await sleep(300);
+      fadeToBlack(false);
+      Game.controls=true;
+      showSub("The air changes. The sky goes silent.", 1600);
+    }
+
+    async function exitBunker(){
+      Game.controls=false;
+      unlockMouse();
+      fadeToBlack(true);
+      showSub("Ascending…", 1000);
+      await sleep(800);
+
+      await startSurface(false);
+      const s=scene.userData.surface;
+      camera.position.set(s.stairPos.x, 1.8, s.stairPos.z+4);
+
+      Game.state.px = camera.position.x;
+      Game.state.py = camera.position.y;
+      Game.state.pz = camera.position.z;
+      Game.state.yaw = yaw;
+      Game.state.pitch = pitch;
+      saveGame(Game.state);
+  
+
+      await sleep(200);
+      fadeToBlack(false);
+      Game.controls=true;
+    }
+
+    // ---------- combat/projectiles ----------
+    function stunMonster(seconds){
+      if (!Monster.mesh) return;
+      Monster.state="stunned";
+      Monster.stunUntil = performance.now() + seconds*1000;
+      Monster.mesh.material.color.setHex(0x4a4a4a);
+    }
+
+    function throwRock(){
+      if (Game.state.rocks<=0) return;
+      Game.state.rocks -= 1;
+      addCollectible("Terra01_Rock");
+      saveGame(Game.state);
+
+      camera.getWorldDirection(forward);
+      const start = camera.position.clone();
+      const vel = forward.clone().multiplyScalar(16);
+      vel.y += 1.0;
+
+      const mesh = new T.Mesh(
+        new T.SphereGeometry(0.14, 10, 8),
+        new T.MeshStandardMaterial({ color:0xaaaaaa, roughness:1 })
+      );
+      mesh.position.copy(start);
+      scene.add(mesh);
+      projectiles.push({ mesh, vel, life:2.8 });
+    }
+
+    function swingCrowbar(){
+      if (!Game.state.crowbar) return;
+      if (Game.state.mode!=="Bunker") return;
+      if (!Monster.mesh) return;
+      const dist = Monster.mesh.position.distanceTo(camera.position);
+      if (dist < 2.0){
+        stunMonster(1.6);
+        AudioSys.sting();
+      }
+    }
+
+    function updateProjectiles(dt){
+      for(let i=projectiles.length-1;i>=0;i--){
+        const p=projectiles[i];
+        p.life -= dt;
+        p.vel.y -= 12*dt;
+        p.mesh.position.addScaledVector(p.vel, dt);
+
+        if (p.mesh.position.y < 0.5){
+          p.mesh.position.y=0.5;
+          p.vel.multiplyScalar(0.2);
+        }
+
+        if (Monster.mesh && Game.state.mode==="Bunker"){
+          const d = p.mesh.position.distanceTo(Monster.mesh.position);
+          if (d < 1.0){
+            stunMonster(2.2);
+            AudioSys.sting();
+            scene.remove(p.mesh);
+            projectiles.splice(i,1);
+            continue;
+          }
+        }
+
+        if (p.life<=0){
+          scene.remove(p.mesh);
+          projectiles.splice(i,1);
+        }
+      }
+    }
+
+    // ---------- monster AI ----------
+    function canSeePlayer(){
+      if (!Monster.mesh) return false;
+      const dist = Monster.mesh.position.distanceTo(camera.position);
+      const lightFactor = flashlight.visible ? 1.0 : 0.55;
+      return dist <= Monster.detectRange * lightFactor;
+    }
+
+    function updateMonster(dt){
+      if (Game.state.mode!=="Bunker") return;
+      if (!Monster.mesh) return;
+      if (!Game.controls || Game.paused) return;
+
+      const now = performance.now();
+
+      if (Monster.state==="stunned"){
+        if (now >= Monster.stunUntil){
+          Monster.state="chase";
+          Monster.mesh.material.color.setHex(0x2a2a2a);
+        } else {
+          Monster.mesh.rotation.y += dt*4.0;
+          return;
+        }
+      }
+
+      const sees = canSeePlayer();
+      if (sees){
+        Monster.state="chase";
+        Monster.lastSeen=now;
+      } else {
+        if (Monster.state==="chase" && (now - Monster.lastSeen) > 5000){
+          Monster.state="patrol";
+        }
+      }
+
+      const pos = Monster.mesh.position;
+      let target=null;
+      let speed=Monster.speedPatrol;
+
+      if (Monster.state==="patrol"){
+        speed=Monster.speedPatrol;
+        target=Monster.patrol[Monster.patrolIndex];
+        if (pos.distanceTo(target) < 0.8){
+          Monster.patrolIndex=(Monster.patrolIndex+1) % Monster.patrol.length;
+        }
+      } else if (Monster.state==="chase"){
+        speed=Monster.speedChase;
+        target=camera.position.clone();
+      }
+
+      if (target){
+        const dirv = new T.Vector3().subVectors(target, pos);
+        dirv.y=0;
+        const dist = dirv.length();
+        if (dist>0.0001){
+          dirv.normalize();
+          pos.addScaledVector(dirv, speed*dt);
+          Monster.mesh.rotation.y = Math.atan2(dirv.x, dirv.z);
+        }
+
+        const playerDist = pos.distanceTo(new T.Vector3(camera.position.x, pos.y, camera.position.z));
+        if (playerDist < Monster.attackRange){
+          if (now >= Monster.damageCD){
+            Monster.damageCD = now + 900;
+            damagePlayer(18);
+            if (Math.random()<0.45) AudioSys.sting();
+          }
+        }
+      }
+    }
+
+    // ---------- player health/death ----------
+    function damagePlayer(amount){
+      Game.state.hp = Math.max(0, Game.state.hp - amount);
+      if (Game.state.hp <= 0) handleDeath();
+    }
+
+    async function handleDeath(){
+      Game.controls=false;
+      unlockMouse();
+      fadeToBlack(true);
+      await sleep(650);
+
+      if (Game.state.difficulty==="Normal"){
+        fadeToBlack(false);
+        await sleep(80);
+        fadeToBlack(true);
+        await sleep(120);
+        fadeToBlack(false);
+
+        Game.state.hp=Game.state.maxHp;
+        camera.position.set(Game.state.px, Game.state.py, Game.state.pz);
+        yaw=Game.state.yaw; pitch=Game.state.pitch;
+        showSub("A blinding star pierces your soul… and drags you back.", 1600);
+      } else {
+        Game.state.nightmareDeathsThisPlanet += 1;
+        Game.state.hp=Game.state.maxHp;
+
+        // reset planet progress
+        Game.state.rocketParts=0;
+        Game.state.crowbar=false;
+        Game.state.rocks=0;
+        Game.state.gotCode=false;
+        Game.state.powerOn=false;
+        Game.state.coreUnlocked=false;
+        Game.state.inBunker=false;
+
+        await sleep(350);
+        fadeToBlack(false);
+        await sleep(200);
+        fadeToBlack(true);
+        await sleep(250);
+        fadeToBlack(false);
+
+        await startSurface(true);
+        showSub("You black out… and wake again at the start.", 1600);
+      }
+
+      saveGame(Game.state);
+      Game.controls=true;
+    }
+
+    // ---------- UI actions ----------
+    function pauseGame(){
+      if (Game.state.mode==="Title" || Game.state.mode==="Credits") return;
+      Game.paused=true;
+      Game.controls=false;
+      unlockMouse();
+      pausePanel.style.display="";
+      collPanel.style.display="none";
+      journalPanel.style.display="none";
+    }
+    function resumeGame(){
+      Game.paused=false;
+      pausePanel.style.display="none";
+      collPanel.style.display="none";
+      journalPanel.style.display="none";
+      Game.controls=true;
+    }
+
+    function openCollectibles(){
+      collList.innerHTML="";
+      Content.allCollectiblesList.forEach(id=>{
+        const owned=!!Game.state.collectibles[id];
+        const line=document.createElement("div");
+        if (!owned && id.startsWith("???")){
+          line.textContent="• ???";
+        } else {
+          const desc = Content.collectiblesInfo[id] || (owned ? "(collected)" : "(unknown)");
+          line.textContent = "• " + (owned ? id : "???") + " — " + (owned ? desc : "???");
+        }
+        collList.appendChild(line);
+      });
+      pausePanel.style.display="none";
+      collPanel.style.display="";
+    }
+
+    function openJournal(){
+      journalList.innerHTML="";
+      const entries=Object.keys(Game.state.journal);
+      if (!entries.length){
+        const d=document.createElement("div");
+        d.textContent="(no journal entries yet)";
+        journalList.appendChild(d);
+      } else {
+        entries.forEach(id=>{
+          const block=document.createElement("div");
+          block.style.marginBottom="12px";
+          const t=document.createElement("div");
+          t.style.fontWeight="800";
+          t.textContent = (Content.notes[id]?.title) || (Content.audioLogs[id]?.title) || id;
+          const b=document.createElement("div");
+          b.className="tiny";
+          b.style.opacity="0.95";
+          b.style.whiteSpace="pre-line";
+          b.style.marginTop="6px";
+          b.textContent = (Content.notes[id]?.text) || (Content.audioLogs[id]?.text) || "";
+          block.append(t,b);
+          journalList.appendChild(block);
+        });
+      }
+      journalPanel.style.display="";
+      pausePanel.style.display="none";
+      collPanel.style.display="none";
+      Game.paused=true;
+      Game.controls=false;
+      unlockMouse();
+    }
+
+    function saveAndQuit(){
+      Game.state.px=camera.position.x;
+      Game.state.py=camera.position.y;
+      Game.state.pz=camera.position.z;
+      Game.state.yaw=yaw; Game.state.pitch=pitch;
+
+      
+      saveGame(Game.state);
+      showTitle();
+    }
+
+    function showCredits(){
+      Game.state.mode="Credits";
+      closePanels();
+      titlePanel.style.display="none";
+      pausePanel.style.display="none";
+      collPanel.style.display="none";
+      journalPanel.style.display="none";
+      hud.style.display="none";
+      hint.style.display="none";
+      sub.style.display="none";
+      creditsPanel.style.display="";
+      unlockMouse();
+      Game.controls=false;
+      Game.paused=false;
+
+      crBody.innerHTML =
+        "<div class='big center'>Through the Shattered Glass [Beta]</div>" +
+        "<div class='hr'></div>" +
+        "<div><b>Game Design</b>: Ruthless Studios</div>" +
+        "<div><b>Programming</b>: Ruthless Studios</div>" +
+        "<div><b>Art Direction</b>: Ruthless Studios</div>" +
+        "<div><b>Audio Direction</b>: Ruthless Studios</div>" +
+        "<div><b>Story</b>: Ruthless Studios</div>" +
+        "<div><b>Testing</b>: Ruthless Studios</div>" +
+        "<div class='hr'></div>" +
+        "<div class='center tiny'>All names shown as Ruthless Studios per beta credits spec.</div>";
+
+      AudioSys.stopAll();
+      AudioSys.surface();
+      saveGame(Game.state);
+    }
+
+    function showTitle(){
+      Game.state.mode="Title";
+      closePanels();
+      titlePanel.style.display="";
+      playMenu.style.display="none";
+      mainMenu.style.display="";
+      hud.style.display="none";
+      hint.style.display="none";
+      sub.style.display="none";
+      creditsPanel.style.display="none";
+      Game.controls=false;
+      Game.paused=false;
+      unlockMouse();
+      AudioSys.stopAll();
+
+// rebuild a clean title scene so gameplay is not visible behind menus
+if (renderer){
+  initThree().then(()=>{
+    clearScene();
+    scene.background = new T.Color(0x000000);
+    scene.fog = null;
+    addStars();
+    addBlackHoleAndPlanets();
+    camera.position.set(0, 6, 18);
+    yaw = 0; pitch = 0;
+  });
+}
+
+      
+      saveGame(Game.state);
+    }
+
+    // wire buttons
+    btnPlay.onclick = ()=>{
+  mainMenu.style.display="none";
+  playMenu.style.display="";
+  showPlayMenu("home");
+};
+
+btnBack.onclick = ()=>{
+  playMenu.style.display="none";
+  mainMenu.style.display="";
+};
+
+btnNew.onclick = ()=> showPlayMenu("new");
+btnLoad.onclick = ()=> showPlayMenu("load");
+
+btnNGBack.onclick = ()=> showPlayMenu("home");
+btnLoadBack.onclick = ()=> showPlayMenu("home");
+
+
+    btnResume.onclick = ()=> resumeGame();
+    btnPSettings.onclick = ()=> alert("Settings will be added later.");
+    btnCollect.onclick = ()=> openCollectibles();
+    btnSaveQuit.onclick = ()=> saveAndQuit();
+    btnCollBack.onclick = ()=>{ collPanel.style.display="none"; pausePanel.style.display=""; };
+    btnJClose.onclick = ()=>{ journalPanel.style.display="none"; pausePanel.style.display=""; };
+
+function playDistortedHelp(){
+  AudioSys.ensure();
+  AudioSys.staticBurst();
+  AudioSys.sting();
+  showSub("…help…", 2400);
+}
+
+
+    // ---------- interactions ----------
+    function handleInteraction(t){
+      const id=t.id, kind=t.kind;
+
+if (kind==="EnterShip"){
+  const si = scene.userData.shipInterior;
+  if (!si) return;
+
+  si.inside = !si.inside;
+  si.grp.visible = si.inside;
+
+  if (si.inside){
+    camera.position.set(si.pos.x, si.pos.y, si.pos.z);
+    yaw = Math.PI; pitch = 0;
+    showSub("You step into the wrecked cabin…", 1500);
+  } else {
+    camera.position.set(0,1.8,12);
+    showSub("You step back outside.", 1100);
+  }
+  saveGame(Game.state);
+  return;
+}
+
+      if (kind==="RockPickup"){
+  Game.state.rocks = Math.min(8, Game.state.rocks + 1);
+  addCollectible("Terra01_Rock");
+  saveGame(Game.state);
+  scene.remove(t.mesh);
+  if (t.ring) scene.remove(t.ring);
+  interactables = interactables.filter(x=>x!==t);
+  showSub("Picked up a rock.", 900);
+  return;
+}
+
+if (kind==="ShipHelpLog"){
+  playDistortedHelp();
+  addJournal("ShipHelpLog");
+  addCollectible("ShipHelpLog");
+  saveGame(Game.state);
+  scene.remove(t.mesh);
+  if (t.ring) scene.remove(t.ring);
+  interactables = interactables.filter(x=>x!==t);
+  return;
+}
+
+
+      if (kind==="Teaser"){
+        addCollectible(id);
+        saveGame(Game.state);
+        scene.remove(t.mesh);
+        if (t.ring) scene.remove(t.ring);
+        interactables = interactables.filter(x=>x!==t);
+        showSub("A teaser… something is coming.", 1200);
+        return;
+      }
+
+      if (kind==="AudioLog"){
+        addJournal(id);
+        addCollectible(id);
+        saveGame(Game.state);
+        AudioSys.staticBurst();
+        showSub(Content.audioLogs[id]?.title || "Audio Log", 1200);
+        scene.remove(t.mesh);
+        if (t.ring) scene.remove(t.ring);
+        interactables = interactables.filter(x=>x!==t);
+        return;
+      }
+
+      if (kind==="Note"){
+        addJournal(id);
+        addCollectible(id);
+        saveGame(Game.state);
+        if (id==="Terra01_AIFragment"){
+          Game.state.gotCode=true;
+          showSub("A code flashes in your mind…", 1400);
+        } else {
+          showSub(Content.notes[id]?.title || "Note", 1200);
+        }
+        // suspense: spawn the monster only after first real story interaction
+if (!scene.userData.monsterSpawned){
+  scene.userData.monsterSpawned = true;
+  setTimeout(()=>{
+    if (Game.state.mode==="Bunker"){
+      spawnMonster();
+      AudioSys.sting();
+      showSub("Something moves deeper in the bunker…", 1800);
+    }
+  }, 1200);
+}
+        scene.remove(t.mesh);
+        if (t.ring) scene.remove(t.ring);
+        interactables = interactables.filter(x=>x!==t);
+        return;
+      }
+
+      if (kind==="Crowbar"){
+        Game.state.crowbar=true;
+        addCollectible("Crowbar");
+        saveGame(Game.state);
+        scene.remove(t.mesh);
+        if (t.ring) scene.remove(t.ring);
+        interactables = interactables.filter(x=>x!==t);
+        showSub("Crowbar acquired.", 1200);
+        return;
+      }
+
+      if (kind==="PowerSwitch"){
+        Game.state.powerOn=true;
+        addCollectible("PowerSwitch");
+        saveGame(Game.state);
+        AudioSys.staticBurst();
+        showSub("Power restored. Something awakens.", 1400);
+        if (Monster.mesh) Monster.state="chase";
+        scene.remove(t.mesh);
+        if (t.ring) scene.remove(t.ring);
+        interactables = interactables.filter(x=>x!==t);
+        return;
+      }
+
+      if (kind==="CoreLock"){
+        if (!Game.state.powerOn){
+          showSub("No power. The seal won't respond.", 1200);
+          return;
+        }
+        Game.state.coreUnlocked=true;
+        addCollectible("CoreLock");
+        saveGame(Game.state);
+        showSub("Core seal unlocked.", 1300);
+        scene.remove(t.mesh);
+        if (t.ring) scene.remove(t.ring);
+        interactables = interactables.filter(x=>x!==t);
+        return;
+      }
+
+      if (kind.startsWith("RocketPart")){
+        if (kind==="RocketPart_Code" && !Game.state.gotCode){
+          showSub("It’s locked. You need a code.", 1200); return;
+        }
+        if (kind==="RocketPart_Power" && !Game.state.powerOn){
+          showSub("No power. It won’t release.", 1200); return;
+        }
+        if (kind==="RocketPart_Core" && !Game.state.coreUnlocked){
+          showSub("The core is sealed.", 1200); return;
+        }
+
+        if (!Game.state.collectibles[id]){
+          Game.state.rocketParts = Math.min(4, Game.state.rocketParts + 1);
+          addCollectible(id);
+          saveGame(Game.state);
+          AudioSys.staticBurst();
+          showSub("Rocket part secured ("+Game.state.rocketParts+"/4).", 1400);
+          if (Game.state.rocketParts===1 && Game.state.mode==="Bunker"){
+            if (Math.random()<0.7) AudioSys.sting();
+            showSub("A sound… behind you.", 1400);
+          }
+        }
+
+        scene.remove(t.mesh);
+        if (t.ring) scene.remove(t.ring);
+        interactables = interactables.filter(x=>x!==t);
+        return;
+      }
+    }
+
+    // ---------- intro + resume ----------
+    async function introToSurface(){
+      await initThree();
+      closePanels();
+      titlePanel.style.display="none";
+      hud.style.display="none";
+      hint.style.display="none";
+      sub.style.display="none";
+      Game.controls=false;
+      Game.paused=false;
+      unlockMouse();
+
+      // quick cinematic: fade, then surface
+      fadeToBlack(false);
+showSub("RUTHLESS STUDIOS PRESENTS", 1600);
+await sleep(1600);
+
+showSub("Your ship was pulled off-course by a black hole.", 2600);
+await sleep(2200);
+
+showSub("Navigation failed. Emergency systems locked.", 2600);
+await sleep(2200);
+
+showSub("You’re crashing onto Terra-01.", 2200);
+await sleep(1600);
+
+fadeToBlack(true);
+await sleep(900);
+
+      await startSurface(true);
+      Game.controls=false;
+      fadeToBlack(false);
+
+      // flashlight grab + step out (simple)
+      camera.position.set(0,1.6,4.5);
+      yaw = 3.14; pitch = 0;
+      showSub("…systems failing…", 3000);
+      await sleep(900);
+
+      showSub("You grab the flashlight.", 2600);
+      flashlight.visible = true;
+      AudioSys.staticBurst();
+      await sleep(800);
+
+      for(let i=0;i<80;i++){
+  camera.position.z -= 0.06;
+  await sleep(10);
+}
+
+// ✅ SAFE SPAWN OUTSIDE THE SHIP (prevents being trapped in colliders)
+camera.position.set(0, 1.8, 12);
+yaw = 0;
+pitch = 0;
+
+// also set the save checkpoint so reloads don't put you back in the ship
+Game.state.px = camera.position.x;
+Game.state.py = camera.position.y;
+Game.state.pz = camera.position.z;
+Game.state.yaw = yaw;
+Game.state.pitch = pitch;
+
+showSub("Terra-01.", 2400);
+await sleep(450);
+
+Game.controls=true;
+showSub("Find the emergency beacon.", 3600);
+saveGame(Game.state);
+
+    }
+
+    async function resumeFromSave(){
+      await initThree();
+      closePanels();
+      titlePanel.style.display="none";
+      creditsPanel.style.display="none";
+      hud.style.display="";
+      hint.style.display="";
+      sub.style.display="none";
+
+      if (Game.state.mode==="Bunker" || Game.state.inBunker){
+        Game.state.mode="Bunker";
+        buildBunker();
+        AudioSys.bunker();
+      } else {
+        Game.state.mode="Surface";
+        buildSurface(false);
+        AudioSys.surface();
+      }
+
+      camera.position.set(Game.state.px, Game.state.py, Game.state.pz);
+      yaw=Game.state.yaw||0; pitch=Game.state.pitch||0;
+
+      Game.controls=true;
+      Game.paused=false;
+      saveGame(Game.state);
+    }
+
+    // ---------- ending cutscene ----------
+    async function finishBeta(){
+      if (Game.state.rocketParts < 4) return;
+      Game.controls=false;
+      unlockMouse();
+      fadeToBlack(true);
+      showSub("Launching…", 1400);
+      await sleep(1100);
+
+      clearScene();
+      scene.background = new T.Color(0x000000);
+      scene.fog = new T.FogExp2(0x000000, 0.003);
+
+      const hemi = new T.HemisphereLight(0xffffff, 0x000000, 0.45);
+      const dir  = new T.DirectionalLight(0xffffff, 0.25);
+      dir.position.set(4,8,2);
+      scene.add(hemi,dir);
+
+      addStars();
+      addBlackHoleAndPlanets();
+
+      // cockpit ring
+      const cockpit = new T.Mesh(
+        new T.RingGeometry(0.6, 1.05, 32),
+        new T.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.12, side:T.DoubleSide })
+      );
+      camera.add(cockpit);
+
+      camera.position.set(0,0,0);
+      yaw=0; pitch=0;
+
+      fadeToBlack(false);
+      AudioSys.surface();
+      showSub("You aim for the black hole… hoping to return home.", 2200);
+      await sleep(1700);
+
+      for(let i=0;i<220;i++){
+        camera.rotation.y = Math.sin(i*0.01)*0.02;
+        camera.rotation.x = Math.sin(i*0.013)*0.01;
+        await sleep(8);
+      }
+
+      showSub("…something moves in the dark.", 1600);
+      await sleep(900);
+
+      AudioSys.sting();
+      const oct = new T.Mesh(
+        new T.SphereGeometry(4.2, 18, 14),
+        new T.MeshStandardMaterial({ color:0x00ffff, roughness:0.8 })
+      );
+      oct.position.set(0,6,-30);
+      scene.add(oct);
+
+      const blood = new T.Mesh(
+        new T.SphereGeometry(3.0, 14, 10),
+        new T.MeshStandardMaterial({ color:0xaa0000, roughness:1 })
+      );
+      blood.position.set(1.2,5.6,-29);
+      scene.add(blood);
+
+      for(let i=0;i<22;i++){
+        camera.rotation.z = (Math.random()-0.5)*0.18;
+        await sleep(20);
+      }
+      camera.rotation.z = 0;
+      showSub("Impact. Off course.", 1400);
+      await sleep(700);
+
+      fadeToBlack(true);
+      await sleep(900);
+
+      camera.remove(cockpit);
+      showCredits();
+    }
+
+    // ---------- input bindings ----------
+    window.addEventListener("keydown", (e)=>{
+      // Pause
+      if (e.code==="Escape"){
+        if (Game.state.mode==="Title" || Game.state.mode==="Credits") return;
+        if (!Game.paused) pauseGame(); else resumeGame();
+      }
+      // Journal
+      if (e.code==="KeyJ"){
+        if (Game.state.mode==="Title" || Game.state.mode==="Credits") return;
+        if (journalPanel.style.display==="none" || journalPanel.style.display===""){
+          openJournal();
+        } else {
+          journalPanel.style.display="none";
+          pausePanel.style.display="";
+        }
+      }
+      // Flashlight
+      if (e.code==="KeyF"){
+        if (Game.state.mode==="Title" || Game.state.mode==="Credits") return;
+        if (!flashlight) return;
+        flashlight.visible = !flashlight.visible;
+        showSub(flashlight.visible ? "Flashlight ON" : "Flashlight OFF", 1800);
+      }
+      // Throw
+      if (e.code==="KeyQ"){
+        if (!Game.controls || Game.paused) return;
+        if (Game.state.mode==="Surface" || Game.state.mode==="Bunker") throwRock();
+      }
+
+      // Credits return
+      if (e.code==="Enter" && Game.state.mode==="Credits"){
+        showTitle();
+      }
+    });
+
+    window.addEventListener("mousedown", (e)=>{
+      if (e.button!==0) return;
+      if (!Game.controls || Game.paused) return;
+      if (Game.state.mode==="Bunker") swingCrowbar();
+    });
+
+    // ---------- movement + prompts ----------
+    function updateHUD(){
+      if (Game.state.mode==="Title" || Game.state.mode==="Credits"){
+        hud.style.display="none";
+        return;
+      }
+      hud.style.display="";
+      hud.innerHTML =
+        "<div><b>HP:</b> "+Game.state.hp+"/"+Game.state.maxHp+"</div>" +
+        "<div><b>Parts:</b> "+Game.state.rocketParts+"/4</div>" +
+        "<div><b>Difficulty:</b> "+Game.state.difficulty+"</div>" +
+        "<div><b>Crowbar:</b> "+(Game.state.crowbar?"YES":"NO")+"</div>" +
+        "<div><b>Rocks:</b> "+Game.state.rocks+"</div>" +
+        "<div style='opacity:.75;margin-top:6px;'>E interact • F flashlight • Q throw • J journal • ESC pause</div>";
+
+        // Direction helper toward beacon (Surface)
+if (Game.state.mode==="Surface" && scene.userData.surface?.beaconPos){
+  const b = scene.userData.surface.beaconPos;
+  const dx = b.x - camera.position.x;
+  const dz = b.z - camera.position.z;
+
+  // angle to beacon in world space
+  const targetAng = Math.atan2(dx, dz);
+  let diff = targetAng - yaw;
+
+  // wrap to [-pi, pi]
+  while (diff > Math.PI) diff -= Math.PI*2;
+  while (diff < -Math.PI) diff += Math.PI*2;
+
+  const turn = diff > 0.25 ? "Turn LEFT ◀" : diff < -0.25 ? "Turn RIGHT ▶" : "Go STRAIGHT ▲";
+  hud.innerHTML += "<div style='opacity:.9;margin-top:6px;'><b>Beacon:</b> " + turn + "</div>";
+}
+
+    }
+
+    function updateHint(){
+      if (Game.state.mode==="Title" || Game.state.mode==="Credits"){ hint.style.display="none"; return; }
+      if (Game.paused){ hint.style.display="none"; return; }
+
+      // surface: stair/ship special prompts
+      if (Game.state.mode==="Surface"){
+        const s=scene.userData.surface;
+        if (s){
+          // stair
+          const dSt = new T.Vector3(camera.position.x,0,camera.position.z).distanceTo(new T.Vector3(s.stairPos.x,0,s.stairPos.z));
+          if (dSt < 6.0){
+            hint.style.display="";
+            hint.textContent="E - Descend the staircase";
+            if (keys["KeyE"]){ keys["KeyE"]=false; enterBunker(); }
+            return;
+          }
+          // ship finish
+          const dSh = new T.Vector3(camera.position.x,0,camera.position.z).distanceTo(new T.Vector3(s.shipPos.x,0,s.shipPos.z));
+          if (dSh < 10.0 && Game.state.rocketParts>=4){
+            hint.style.display="";
+            hint.textContent="E - Enter ship (finish beta)";
+            if (keys["KeyE"]){ keys["KeyE"]=false; finishBeta(); }
+            return;
+          }
+        }
+
+        // beacon interaction (progress gate)
+const b = s.beaconPos;
+const dB = new T.Vector3(camera.position.x,0,camera.position.z)
+  .distanceTo(new T.Vector3(b.x,0,b.z));
+
+if (dB < 6.0 && !Game.state.beaconActivated){
+  hint.style.display="";
+  hint.textContent="E - Activate the emergency beacon";
+  if (keys["KeyE"]){
+    keys["KeyE"]=false;
+    Game.state.beaconActivated = true;
+    AudioSys.staticBurst();
+    AudioSys.sting();
+    showSub("Beacon online. A hidden descent marker appears...", 2200);
+
+    // move the staircase to near beacon so it’s logical
+    s.stairPos = new T.Vector3(b.x-12, 0, b.z+10);
+    saveGame(Game.state);
+  }
+  return;
+}
+      }
+
+      // bunker: exit
+      if (Game.state.mode==="Bunker"){
+        const dEx = new T.Vector3(camera.position.x,0,camera.position.z).distanceTo(new T.Vector3(0,0,-6));
+        if (dEx < 5.0){
+          hint.style.display="";
+          hint.textContent="E - Ascend to surface";
+          if (keys["KeyE"]){ keys["KeyE"]=false; exitBunker(); }
+          return;
+        }
+      }
+
+      const t=findInteractable();
+if (t){
+  hint.style.display="";
+  hint.textContent="E - " + t.prompt;
+  if (keys["KeyE"]){
+    keys["KeyE"]=false;
+    handleInteraction(t);
+  }
+} else {
+  hint.style.display="none";
+}
+    }
+
+    function updateFlashlight(dt){
+      if (!flashlight || !flashlight.visible) return;
+      const inB = (Game.state.mode==="Bunker");
+      let chance = inB ? 0.015 : 0.003;
+      if (Game.state.difficulty==="Nightmare") chance *= 1.6;
+      if (Math.random() < chance){
+        flashlight.intensity = 0.3 + Math.random()*2.0;
+      } else {
+        flashlight.intensity += (2.0 - flashlight.intensity) * Math.min(1, dt*6);
+      }
+    }
+
+    function updateBunkerLights(dt){
+      if (Game.state.mode!=="Bunker") return;
+      const lights = scene.userData.bunkerLights || [];
+      lights.forEach(l=>{
+        if (Math.random()<0.03) l.intensity = 0.2 + Math.random()*0.5;
+        else l.intensity += (0.45 - l.intensity) * Math.min(1, dt*2.5);
+      });
+    }
+
+    function updateBeacon(dt){
+  if (Game.state.mode!=="Surface") return;
+  const s = scene.userData.surface;
+  if (!s) return;
+
+  // pulse beacon light
+  if (s.beaconLight){
+    const t = performance.now() * 0.002;
+    s.beaconLight.intensity = 0.8 + Math.abs(Math.sin(t))*0.9;
+  }
+
+  // shimmer the beam a bit
+  const beam = s.beaconTag?.beam;
+  if (beam?.material){
+    const t = performance.now() * 0.0015;
+    beam.material.opacity = 0.08 + Math.abs(Math.sin(t))*0.06;
+  }
+}
+
+
+    function updateMovement(dt){
+      camera.rotation.y=yaw;
+      camera.rotation.x=pitch;
+
+      if (!Game.controls || Game.paused) return;
+
+// WASD (W forward, A left, S back, D right)
+const inputX = (keys["KeyD"] ? 1 : 0) - (keys["KeyA"] ? 1 : 0); // right - left
+const inputZ = (keys["KeyS"] ? 1 : 0) - (keys["KeyW"] ? 1 : 0); // back - forward 
+
+const speed = keys["ShiftLeft"] ? 7.8 : 3.9;
+const len = Math.hypot(inputX, inputZ);
+if (len > 0) {
+  const x = inputX / len;
+  const z = inputZ / len;
+
+  const sin = Math.sin(yaw);
+  const cos = Math.cos(yaw);
+
+  // Rotate local input by yaw into world space
+  const dx = (x * cos + z * sin) * speed * dt;
+  const dz = (-x * sin + z * cos) * speed * dt;
+
+  const nextX = camera.position.x + dx;
+  const nextZ = camera.position.z + dz;
+
+// simple collision with surface rocks
+if (Game.state.mode==="Surface"){
+  let blocked = false;
+
+  // rocks
+  if (scene.userData.rockColliders){
+    for (const c of scene.userData.rockColliders){
+      const ddx = nextX - c.x;
+      const ddz = nextZ - c.z;
+      if ((ddx*ddx + ddz*ddz) < (c.r*c.r)){
+        blocked = true;
+        break;
+      }
+    }
+  }
+
+  // ship
+  if (!blocked && scene.userData.shipColliders){
+    for (const c of scene.userData.shipColliders){
+      const ddx = nextX - c.x;
+      const ddz = nextZ - c.z;
+      if ((ddx*ddx + ddz*ddz) < (c.r*c.r)){
+        blocked = true;
+        break;
+      }
+    }
+  }
+
+  if (!blocked){
+    camera.position.x = nextX;
+    camera.position.z = nextZ;
+  }
+} else {
+  camera.position.x = nextX;
+  camera.position.z = nextZ;
+}
+
+}
+
+      camera.position.y=1.8;
+
+      // checkpoint save occasionally
+      if (Math.random() < 0.004){
+        Game.state.px=camera.position.x;
+        Game.state.py=camera.position.y;
+        Game.state.pz=camera.position.z;
+        Game.state.yaw=yaw;
+        Game.state.pitch=pitch;
+        saveGame(Game.state);
+      }
+    }
+
+    // ---------- main loop ----------
+    function tick(now){
+      const dt = Math.min(0.033, (now-last)/1000);
+      last=now;
+
+      if (renderer && scene && camera){
+        if (Game.state.mode==="Surface" || Game.state.mode==="Bunker"){
+          updateMovement(dt);
+          updateFlashlight(dt);
+          updateBunkerLights(dt);
+          updateBeacon(dt); // <-- ADD THIS
+          updateProjectiles(dt);
+          updateMonster(dt);
+          updateOrbits(dt);
+          updateGroundFog(dt);
+        }
+        else if (Game.state.mode==="Title" || Game.state.mode==="Credits"){
+          updateOrbits(dt);
+        }
+
+      // Ship fire proximity effect
+      if (Game.state.mode==="Surface" && scene.userData.ship && scene.userData.surface){
+        const sp = scene.userData.surface.shipPos;
+        const dx = camera.position.x - sp.x;
+        const dz = camera.position.z - sp.z;
+        const dist = Math.sqrt(dx*dx + dz*dz);
+        
+        // 50ft ≈ 15m
+        const target = dist < 15 ? 1 : 0;
+        scene.userData.ship.fireGain += (target - scene.userData.ship.fireGain) * Math.min(1, dt*2.0);
+
+        // flicker fire light
+        const g = scene.userData.ship.fireGain;
+        scene.userData.ship.fireLight.intensity = g * (0.8 + Math.random()*0.6);
+
+// fire sprite visibility + flicker
+if (scene.userData.ship.fireSprite){
+  scene.userData.ship.fireSprite.material.opacity = g * (0.35 + Math.random()*0.35);
+  scene.userData.ship.fireSprite.position.y = 2.0 + Math.random()*0.25;
+}
+
+
+        // make it feel like fire (subtle)
+        AudioSys.setFire(g > 0.05, Math.min(1, g));
+      }
+
+        renderer.render(scene,camera);
+
+// Make waypoint label always face the camera + fade with distance
+if (Game.state.mode==="Surface" && scene.userData.surface?.label){
+  const lbl = scene.userData.surface.label;
+  lbl.quaternion.copy(camera.quaternion);
+
+  // distance from player to beacon (stairPos is your beacon position)
+  const st = scene.userData.surface.beaconPos;
+  const dx = camera.position.x - st.x;
+  const dz = camera.position.z - st.z;
+  const dist = Math.sqrt(dx*dx + dz*dz);
+
+  // fade between 40m and 220m
+  const a = 1 - Math.min(1, Math.max(0, (dist - 40) / 180));
+
+  // SpriteMaterial supports opacity
+  if (lbl.material){
+    lbl.material.opacity = 0.15 + a * 0.85; // never fully invisible
+    lbl.material.transparent = true;
+  }
+}
+
+        
+      }
+
+      updateHUD();
+
+      // Objective system
+if (Game.state.mode==="Surface" && scene.userData.surface?.beaconPos){
+  const b = scene.userData.surface.beaconPos;
+  const dx = camera.position.x - b.x;
+  const dz = camera.position.z - b.z;
+  const dist = Math.sqrt(dx*dx + dz*dz);
+
+  const unlocked = !!Game.state.beaconActivated;
+
+  if (!unlocked){
+    setObjective("Reach the emergency beacon", [
+      "Distance: " + dist.toFixed(0) + "m",
+      "Follow the cyan beam in the sky"
+    ]);
+  } else {
+    setObjective("Find an entrance below the surface", [
+      "The beacon broadcast revealed a descent hatch",
+      "Look for the marked staircase nearby"
+    ]);
+  }
+} else if (Game.state.mode==="Bunker"){
+  setObjective("Find ship parts in the bunker", [
+    "Avoid the humanoid entity",
+    "Search rooms for parts + notes",
+    "Return to the surface when ready"
+  ]);
+} else {
+  setObjective(null);
+}
+
+
+// Objective text (beacon)
+if (Game.state.mode==="Surface" && scene.userData.surface){
+  const st = scene.userData.surface.beaconPos; // this is your beacon location
+  const dx = camera.position.x - st.x;
+  const dz = camera.position.z - st.z;
+  const dist = Math.sqrt(dx*dx + dz*dz);
+  hud.innerHTML += "<div style='opacity:.85;margin-top:6px;'><b>Objective:</b> Go to Beacon ("+dist.toFixed(0)+"m)</div>";
+}
+  
+      updateHint();
+
+      requestAnimationFrame(tick);
+    }
+
+    // ---------- boot ----------
+    showTitle();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
